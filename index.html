@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сказочник — волшебные истории</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=Comic+Neue:wght@400;700&family=Raleway:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #08051a; font-family: 'Raleway', sans-serif; color: #1a1030; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .card { background: #fffdf7; max-width: 640px; width: 100%; padding: 36px; border-radius: 32px; box-shadow: 0 40px 80px rgba(0,0,0,0.5); }
+        h1 { font-family: 'Cormorant Garamond', serif; font-size: 52px; font-weight: 300; color: #1a1030; margin-bottom: 12px; text-align: center; }
+        h1 span { display: block; color: #f0c96a; }
+        .sub { text-align: center; color: #7a6e9a; font-size: 14px; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 24px; }
+        .field { margin-bottom: 18px; }
+        label { display: block; font-size: 10px; font-weight: 700; color: #7a6e9a; text-transform: uppercase; letter-spacing: 0.14em; margin-bottom: 6px; }
+        input { width: 100%; padding: 12px 16px; border: 1.5px solid #e8e0f8; border-radius: 14px; font-size: 15px; font-family: 'Raleway', sans-serif; background: #faf8ff; outline: none; }
+        .btn { display: block; width: 100%; padding: 16px; border: none; border-radius: 50px; background: linear-gradient(135deg, #7040d0, #b040a0); color: white; font-size: 16px; font-weight: 700; cursor: pointer; transition: all 0.3s; margin-top: 8px; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(112,64,208,0.4); }
+        .err { display: none; background: #fff2f4; border: 1px solid #e8799b; border-radius: 12px; padding: 10px; color: #a03050; font-weight: 600; text-align: center; margin-bottom: 12px; }
+        .err.on { display: block; }
+        .loader { display: none; text-align: center; padding: 20px 0; }
+        .loader.on { display: block; }
+        .result { display: none; }
+        .result.on { display: block; }
+        .tale-page { background: white; border-radius: 24px; padding: 32px 24px; margin-top: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+        .tale-page p { font-family: 'Comic Neue', serif; font-size: 18px; line-height: 2; margin-bottom: 16px; }
+        .tale-actions { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+        .tact { flex: 1; padding: 12px; border: 1.5px solid #e8e0f8; border-radius: 14px; background: white; font-weight: 700; color: #7a6e9a; cursor: pointer; transition: all 0.25s; text-align: center; }
+        .tact:hover { border-color: #9b7fe8; background: #f5f0ff; color: #5030a0; }
+        .tact.hi { background: linear-gradient(135deg, #7040d0, #b040a0); border-color: transparent; color: white; }
+        .tact.hi:hover { box-shadow: 0 6px 20px rgba(112,64,208,0.4); }
+        .book-title { font-family: 'Cormorant Garamond', serif; font-size: 28px; text-align: center; color: #f0c96a; margin-bottom: 8px; }
+        .book-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 12px; }
+        .book-tag { background: #f0ecff; padding: 4px 14px; border-radius: 50px; font-size: 12px; font-weight: 600; color: #5030a0; }
+        .hero-photo { text-align: center; margin: 16px 0; }
+        .hero-photo img { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid #f0c96a; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .hero-name { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 600; margin-top: 6px; }
+        .subscription-overlay { display: none; text-align: center; padding: 24px; background: #faf8ff; border-radius: 20px; border: 2px dashed #d4a843; margin-top: 20px; }
+        .subscription-overlay.on { display: block; }
+        .subscription-overlay h3 { font-family: 'Cormorant Garamond', serif; font-size: 24px; margin-bottom: 8px; }
+        .subscription-overlay p { color: #7a6e9a; margin-bottom: 16px; }
+        .pill { padding: 8px 16px; border: 1.5px solid #e8e0f8; border-radius: 50px; background: #faf8ff; font-family: 'Raleway', sans-serif; font-size: 13px; font-weight: 600; color: #7a6e9a; cursor: pointer; transition: all 0.25s; }
+        .pill:hover { border-color: #9b7fe8; background: #f0e8ff; }
+        .pill.sel { border-color: #9b7fe8; background: linear-gradient(135deg, rgba(155,127,232,0.12), rgba(155,127,232,0.06)); color: #5030a0; box-shadow: 0 0 0 3px rgba(155,127,232,0.1); }
+        .gc { padding: 12px 8px; border: 1.5px solid #e8e0f8; border-radius: 16px; text-align: center; cursor: pointer; background: #faf8ff; transition: all 0.3s; font-family: 'Raleway', sans-serif; font-weight: 600; color: #3a2a6a; }
+        .gc:hover { border-color: #9b7fe8; transform: translateY(-3px); box-shadow: 0 8px 20px rgba(155,127,232,0.15); }
+        .gc.sel { border-color: #d4a843; background: #fff8e4; box-shadow: 0 0 0 3px rgba(212,168,67,0.12); }
+        @media (max-width: 480px) { .card { padding: 24px; } h1 { font-size: 38px; } }
+    </style>
+</head>
+<body>
+    <div class="card" id="app">
+        <h1><span>Сказочник</span>волшебные истории</h1>
+        <p class="sub">Персональная сказка для вашего ребёнка</p>
+
+        <div id="mainCard">
+            <!-- Шаг 1 -->
+            <div id="step0">
+                <div class="field"><label>Имя ребёнка</label><input id="cname" placeholder="Маша, Ваня, Соня…"></div>
+                <div class="field"><label>Пол</label>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button class="pill" onclick="pickGender('male')">👦 Мальчик</button>
+                        <button class="pill" onclick="pickGender('female')">👧 Девочка</button>
+                    </div>
+                </div>
+                <div class="field"><label>Возраст</label>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button class="pill" onclick="pickAge('3-6')">3–6 лет</button>
+                        <button class="pill" onclick="pickAge('7-10')">7–10 лет</button>
+                        <button class="pill" onclick="pickAge('11-13')">11–13 лет</button>
+                    </div>
+                </div>
+                <div class="err" id="err0">Заполните все поля</div>
+                <button class="btn" onclick="nextStep(1)">Далее →</button>
+            </div>
+
+            <!-- Шаг 2 -->
+            <div id="step1" style="display:none;">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                    <button class="gc" onclick="pickWorld('kingdom')">🏰 Королевство</button>
+                    <button class="gc" onclick="pickWorld('space')">🚀 Космос</button>
+                    <button class="gc" onclick="pickWorld('underwater')">🌊 Подводный мир</button>
+                    <button class="gc" onclick="pickWorld('magic_forest')">🌳 Волшебный лес</button>
+                    <button class="gc" onclick="pickWorld('lost_world')">🏜️ Затерянный мир</button>
+                    <button class="gc" onclick="pickWorld('city')">🎭 Город чудес</button>
+                </div>
+                <div class="err" id="err1">Выберите мир</div>
+                <div style="display:flex;gap:8px;margin-top:12px;">
+                    <button class="btn" onclick="backStep(0)" style="background:#e8e0f8;color:#5030a0;">← Назад</button>
+                    <button class="btn" onclick="nextStep(2)">Далее →</button>
+                </div>
+            </div>
+
+            <!-- Шаг 3 -->
+            <div id="step2" style="display:none;">
+                <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                    <button class="pill" onclick="pickTheme('brave_heart')">❤️‍🔥 Как не бояться</button>
+                    <button class="pill" onclick="pickTheme('true_friend')">🧸 Настоящий друг</button>
+                    <button class="pill" onclick="pickTheme('how_it_works')">🔧 Как это сделано</button>
+                    <button class="pill" onclick="pickTheme('truth_or_lie')">🎭 Лгать или не лгать</button>
+                    <button class="pill" onclick="pickTheme('guiding_star')">🌟 Путеводная звезда</button>
+                    <button class="pill" onclick="pickTheme('solve_problem')">🧩 Как решить проблему</button>
+                </div>
+                <div class="err" id="err2">Выберите тему</div>
+                <div style="display:flex;gap:8px;margin-top:12px;">
+                    <button class="btn" onclick="backStep(1)" style="background:#e8e0f8;color:#5030a0;">← Назад</button>
+                    <button class="btn" onclick="nextStep(3)">Далее →</button>
+                </div>
+            </div>
+
+            <!-- Шаг 4 -->
+            <div id="step3" style="display:none;">
+                <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                    <button class="pill" onclick="pickDetail('dragon')">🐉 Дракон</button>
+                    <button class="pill" onclick="pickDetail('robot')">🤖 Робот</button>
+                    <button class="pill" onclick="pickDetail('fairy')">🧚 Фея</button>
+                    <button class="pill" onclick="pickDetail('custom')">✏️ Свой вариант</button>
+                </div>
+                <div id="customField" style="display:none;margin-top:8px;">
+                    <input id="customDetail" placeholder="Напишите свой вариант..." style="width:100%;padding:12px;border:1.5px solid #e8e0f8;border-radius:14px;">
+                </div>
+                <div class="err" id="err3">Выберите деталь</div>
+                <div style="display:flex;gap:8px;margin-top:12px;">
+                    <button class="btn" onclick="backStep(2)" style="background:#e8e0f8;color:#5030a0;">← Назад</button>
+                    <button class="btn" onclick="nextStep(4)">Далее →</button>
+                </div>
+            </div>
+
+            <!-- Шаг 5 -->
+            <div id="step4" style="display:none;">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                    <button class="gc" onclick="pickStyle('grimm')">🏰 Классический</button>
+                    <button class="gc" onclick="pickStyle('andersen')">🌹 Поэтичный</button>
+                    <button class="gc" onclick="pickStyle('perro')">👑 Королевский</button>
+                    <button class="gc" onclick="pickStyle('quest')">🗺️ Квест</button>
+                    <button class="gc" onclick="pickStyle('fantastic')">🚀 Фантастический</button>
+                    <button class="gc" onclick="pickStyle('disney')">🎪 Современный</button>
+                </div>
+                <div class="err" id="err4">Выберите стиль</div>
+                <div style="display:flex;gap:8px;margin-top:12px;">
+                    <button class="btn" onclick="backStep(3)" style="background:#e8e0f8;color:#5030a0;">← Назад</button>
+                    <button class="btn" onclick="nextStep(5)">Далее →</button>
+                </div>
+            </div>
+
+            <!-- Шаг 6 -->
+            <div id="step5" style="display:none;">
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+                    <button class="gc" onclick="pickEnding('happy')">🌈 Счастливый</button>
+                    <button class="gc" onclick="pickEnding('moral')">📚 Поучительный</button>
+                    <button class="gc" onclick="pickEnding('surprise')">🎁 С сюрпризом</button>
+                </div>
+                <div class="err" id="err5">Выберите финал</div>
+                <div style="display:flex;gap:8px;margin-top:12px;">
+                    <button class="btn" onclick="backStep(4)" style="background:#e8e0f8;color:#5030a0;">← Назад</button>
+                    <button class="btn" onclick="nextStep(6)">Далее →</button>
+                </div>
+            </div>
+
+            <!-- Шаг 7 -->
+            <div id="step6" style="display:none;">
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+                    <button class="gc" onclick="pickLength('300')">📄 Короткая</button>
+                    <button class="gc" onclick="pickLength('600')">📚 Средняя</button>
+                    <button class="gc" onclick="pickLength('900')">📖 Длинная</button>
+                </div>
+                <div class="err" id="err6">Выберите длину</div>
+                <div style="display:flex;gap:8px;margin-top:12px;">
+                    <button class="btn" onclick="backStep(5)" style="background:#e8e0f8;color:#5030a0;">← Назад</button>
+                    <button class="btn" onclick="generateTale()">✨ Создать сказку</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ЗАГРУЗКА -->
+        <div class="loader" id="loader">
+            <div style="font-size:48px;margin-bottom:12px;">📖</div>
+            <div style="font-size:20px;font-weight:600;">Создаём сказку...</div>
+            <div style="color:#7a6e9a;">Это займёт около минуты</div>
+        </div>
+
+        <!-- РЕЗУЛЬТАТ -->
+        <div class="result" id="result">
+            <div class="book-title" id="bookTitle">Ваша сказка готова!</div>
+            <div class="book-tags" id="bookTags"></div>
+            <div class="hero-photo" id="heroPhoto" style="display:none;">
+                <img id="heroImg" src="">
+                <div class="hero-name" id="heroName"></div>
+            </div>
+            <div class="tale-page"><div id="taleBody"></div></div>
+            <div class="tale-actions">
+                <button class="tact" onclick="location.reload()">🔄 Новая</button>
+                <button class="tact hi" onclick="printTale()">🖨️ PDF</button>
+                <button class="tact" onclick="copyTale()">📋 Копировать</button>
+            </div>
+        </div>
+
+        <!-- ПОДПИСКА -->
+        <div class="subscription-overlay" id="subscriptionOverlay">
+            <h3>✨ Хотите ещё сказок?</h3>
+            <p>Осталось <span id="freeCount">3</span> бесплатных сказки. Оформите подписку!</p>
+            <button class="btn" onclick="alert('Подписка скоро появится')">Оформить</button>
+        </div>
+    </div>
+
+    <script>
+        const OPENROUTER_API_KEY = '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';
+        let step = 0;
+        const data = { name: '', gender: '', age: '', world: '', theme: '', detail: '', style: '', ending: '', length: 600, photo: null };
+        let freeTalesCount = parseInt(localStorage.getItem('freeTalesCount') || '3');
+        document.getElementById('freeCount').textContent = freeTalesCount;
+
+        function showStep(n) {
+            for (let i = 0; i < 7; i++) {
+                const el = document.getElementById('step' + i);
+                if (el) el.style.display = i === n ? 'block' : 'none';
+            }
+            step = n;
+        }
+
+        function nextStep(n) {
+            if (step === 0) {
+                data.name = document.getElementById('cname').value.trim();
+                if (!data.name || !data.gender || !data.age) { showErr('err0'); return; }
+            } else if (step === 1) { if (!data.world) { showErr('err1'); return; }
+            } else if (step === 2) { if (!data.theme) { showErr('err2'); return; }
+            } else if (step === 3) {
+                if (!data.detail) { showErr('err3'); return; }
+                if (data.detail === 'custom') {
+                    const custom = document.getElementById('customDetail').value.trim();
+                    if (!custom) { showErr('err3'); return; }
+                    data.detail = custom;
+                }
+            } else if (step === 4) { if (!data.style) { showErr('err4'); return; }
+            } else if (step === 5) { if (!data.ending) { showErr('err5'); return; }
+            } else if (step === 6) { if (!data.length) { showErr('err6'); return; } }
+            showStep(n);
+        }
+
+        function backStep(n) { showStep(n); }
+
+        function showErr(id) { const e = document.getElementById(id); if (e) { e.classList.add('on');
+                setTimeout(() => e.classList.remove('on'), 2500); } }
+
+        function pickGender(v) { data.gender = v;
+            document.querySelectorAll('#step0 .pill').forEach(b => b.style.borderColor = '#e8e0f8');
+            event.target.style.borderColor = '#9b7fe8'; }
+
+        function pickAge(v) { data.age = v;
+            document.querySelectorAll('#step0 .pill').forEach(b => b.style.borderColor = '#e8e0f8');
+            event.target.style.borderColor = '#9b7fe8'; }
+
+        function pickWorld(v) { data.world = v;
+            document.querySelectorAll('#step1 .gc').forEach(b => b.style.borderColor = '#e8e0f8');
+            event.target.style.borderColor = '#d4a843'; }
+
+        function pickTheme(v) { data.theme = v;
+            document.querySelectorAll('#step2 .pill').forEach(b => b.style.borderColor = '#e8e0f8');
+            event.target.style.borderColor = '#d4a843'; }
+
+        function pickDetail(v) { data.detail = v;
+            document.querySelectorAll('#step3 .pill').forEach(b => b.style.borderColor = '#e8e0f8');
+            event.target.style.borderColor = '#d4a843';
+            const customField = document.getElementById('customField');
+            if (customField) customField.style.display = v === 'custom' ? 'block' : 'none'; }
+
+        function pickStyle(v) { data.style = v;
+            document.querySelectorAll('#step4 .gc').forEach(b => b.style.borderColor = '#e8e0f8');
+            event.target.style.borderColor = '#d4a843'; }
+
+        function pickEnding(v) { data.ending = v;
+            document.querySelectorAll('#step5 .gc').forEach(b => b.style.borderColor = '#e8e0f8');
+            event.target.style.borderColor = '#d4a843'; }
+
+        function pickLength(v) { data.length = parseInt(v);
+            document.querySelectorAll('#step6 .gc').forEach(b => b.style.borderColor = '#e8e0f8');
+            event.target.style.borderColor = '#d4a843'; }
+
+        async function generateTale() {
+            if (freeTalesCount <= 0) { document.getElementById('subscriptionOverlay').classList.add('on'); return; }
+            document.getElementById('mainCard').style.display = 'none';
+            document.getElementById('loader').classList.add('on');
+            try {
+                const worlds = { 'kingdom': 'сказочное королевство', 'space': 'космос', 'underwater': 'подводный мир', 'magic_forest': 'волшебный лес', 'lost_world': 'затерянный мир', 'city': 'город чудес' };
+                const themes = { 'brave_heart': 'как не бояться, если страшно', 'true_friend': 'кто твой настоящий друг', 'how_it_works': 'как устроен мир', 'truth_or_lie': 'лгать или не лгать', 'guiding_star': 'путеводная звезда', 'solve_problem': 'как решить проблему' };
+                const styles = { 'grimm': 'классические сказки братьев Гримм', 'andersen': 'поэтичный стиль Андерсена', 'perro': 'королевский стиль Шарля Перро', 'quest': 'сказка-квест', 'fantastic': 'фантастический мир', 'disney': 'современный стиль Disney' };
+                const endings = { 'happy': 'счастливый финал', 'moral': 'поучительный финал', 'surprise': 'неожиданный финал' };
+                const gender = data.gender === 'male' ? 'мальчик' : 'девочка';
+                const pronoun = data.gender === 'male' ? 'он' : 'она';
+                const pronoun2 = data.gender === 'male' ? 'его' : 'её';
+                const prompt = `Напиши детскую сказку на русском языке. Герой: ${data.name}, ${data.age} лет, ${gender}. Мир: ${worlds[data.world] || 'волшебный мир'}. Тема: ${themes[data.theme] || 'добро'}. Дополнительный персонаж: ${data.detail || 'друг'}. Стиль: ${styles[data.style] || 'сказочный'}. Финал: ${endings[data.ending] || 'счастливый'}. Длина: примерно ${data.length || 600} слов. Пиши на русском, без длинных тире, без сложных слов. Начни так: "Жил-был ${gender} по имени ${data.name}..."`;
+                const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': 'Bearer ' + OPENROUTER_API_KEY,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        model: 'qwen/qwen-2.5-7b-instruct',
+                        messages: [
+                            { role: 'system', content: 'Ты талантливый детский писатель. Пиши на русском языке, легко и красиво.' },
+                            { role: 'user', content: prompt }
+                        ],
+                        temperature: 0.8,
+                        max_tokens: 2000
+                    })
+                });
+                if (!response.ok) throw new Error('Ошибка API: ' + response.status);
+                const result = await response.json();
+                const tale = result.choices[0].message.content;
+                document.getElementById('loader').classList.remove('on');
+                document.getElementById('result').classList.add('on');
+                document.getElementById('bookTitle').textContent = 'Сказка про ' + data.name;
+                document.getElementById('bookTags').innerHTML = `<span class="book-tag">${data.world}</span><span class="book-tag">${data.theme}</span><span class="book-tag">${data.style}</span><span class="book-tag">${data.length} слов</span>`;
+                if (data.photo) { document.getElementById('heroPhoto').style.display = 'block';
+                    document.getElementById('heroImg').src = data.photo;
+                    document.getElementById('heroName').textContent = data.name; }
+                const paragraphs = tale.split(/\n+/).filter(p => p.trim());
+                document.getElementById('taleBody').innerHTML = paragraphs.map(p => '<p>' + p + '</p>').join('');
+                freeTalesCount--;
+                localStorage.setItem('freeTalesCount', String(freeTalesCount));
+                document.getElementById('freeCount').textContent = freeTalesCount;
+                if (freeTalesCount <= 0) document.getElementById('subscriptionOverlay').classList.add('on');
+            } catch (e) {
+                alert('Ошибка: ' + e.message);
+                document.getElementById('loader').classList.remove('on');
+                document.getElementById('mainCard').style.display = 'block';
+            }
+        }
+
+        function printTale() { window.print(); }
+
+        function copyTale() {
+            const text = document.getElementById('taleBody').innerText;
+            if (text) { navigator.clipboard.writeText(text).then(() => alert('Скопировано!')); } else { alert('Нет текста для копирования'); }
+        }
+        showStep(0);
+    </script>
+</body>
+</html>
